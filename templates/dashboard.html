@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeVoice — Police Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --bg: #0a0c12; --surface: #111420; --surface2: #181c2a;
+  --border: rgba(255,255,255,.07); --crimson: #e63950;
+  --gold: #f0b84a; --green: #3ddc84; --blue: #4da6ff;
+  --text: #e8eaf0; --muted: #6b7280; --danger: #ff4d6d;
+  --warn: #ffb84d; --safe: #3ddc84;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;}
+
+/* SIDEBAR */
+.sidebar {
+  width: 240px; background: var(--surface); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 50;
+}
+.sb-logo {
+  padding: 24px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+.sb-shield {
+  width: 32px; height: 32px; background: var(--crimson);
+  clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  display: flex; align-items: center; justify-content: center; font-size: 13px;
+}
+.sb-brand { font-size: 16px; font-weight: 700; }
+.sb-sub { font-size: 10px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.sb-nav { flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 2px; }
+.sb-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 500;
+  color: var(--muted); transition: all .2s; text-decoration: none; border: none; background: none; width: 100%; text-align: left;
+}
+.sb-item:hover, .sb-item.active { background: rgba(230,57,80,.12); color: var(--crimson); }
+.sb-item .icon { font-size: 16px; width: 20px; text-align: center; }
+.sb-badge {
+  margin-left: auto; background: var(--crimson); color: white;
+  font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 100px;
+}
+.sb-footer { padding: 16px; border-top: 1px solid var(--border); }
+.mongo-dot {
+  display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted);
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+.dot.red { background: var(--danger); }
+
+/* MAIN */
+.main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+.topbar {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 18px 32px; display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 40;
+}
+.page-title { font-size: 20px; font-weight: 700; }
+.topbar-right { display: flex; align-items: center; gap: 16px; }
+.last-updated { font-size: 12px; color: var(--muted); }
+.btn-seed {
+  background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+  padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all .2s;
+}
+.btn-seed:hover { border-color: var(--gold); color: var(--gold); }
+.btn-refresh {
+  background: var(--crimson); color: white; border: none;
+  padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .2s;
+}
+.btn-refresh:hover { background: #c41e3a; }
+
+.content { padding: 28px 32px; flex: 1; }
+
+/* STAT CARDS */
+.stat-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 24px; }
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px;
+  position: relative; overflow: hidden; transition: border-color .2s;
+}
+.stat-card:hover { border-color: rgba(255,255,255,.14); }
+.stat-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px; }
+.stat-value { font-size: 36px; font-weight: 700; line-height: 1; }
+.stat-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.stat-icon { position: absolute; right: 18px; top: 18px; font-size: 28px; opacity: .2; }
+.v-total { color: var(--text); }
+.v-crit { color: var(--danger); }
+.v-high { color: var(--warn); }
+.v-avg { color: var(--blue); }
+
+/* GRID LAYOUT */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+.grid-3-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 20px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+}
+.card-head {
+  padding: 18px 22px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.card-title { font-size: 14px; font-weight: 700; }
+.card-badge {
+  font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 100px;
+  background: rgba(230,57,80,.14); color: var(--crimson);
+}
+.card-body { padding: 20px; }
+
+/* MAP */
+#map { height: 360px; border-radius: 0; }
+
+/* TABLE */
+.complaints-table { width: 100%; border-collapse: collapse; }
+.complaints-table th {
+  font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase;
+  letter-spacing: .06em; padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border);
+}
+.complaints-table td { padding: 12px 14px; font-size: 13px; border-bottom: 1px solid var(--border); }
+.complaints-table tr:last-child td { border-bottom: none; }
+.complaints-table tr:hover td { background: rgba(255,255,255,.02); }
+.priority-badge {
+  display: inline-block; padding: 2px 9px; border-radius: 100px;
+  font-size: 11px; font-weight: 700; letter-spacing: .04em;
+}
+.pb-CRITICAL { background: rgba(255,77,109,.16); color: #ff4d6d; }
+.pb-HIGH { background: rgba(255,184,77,.16); color: #ffb84d; }
+.pb-MEDIUM { background: rgba(77,166,255,.16); color: #4da6ff; }
+.pb-LOW { background: rgba(61,220,132,.16); color: #3ddc84; }
+.evidence-hash { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); }
+.kw-tag {
+  display: inline-block; background: rgba(230,57,80,.1); color: var(--crimson);
+  padding: 1px 7px; border-radius: 100px; font-size: 10px; font-weight: 600; margin: 1px;
+}
+
+/* THREADS */
+.thread-item {
+  padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; transition: border-color .2s;
+}
+.thread-item:hover { border-color: var(--crimson); }
+.thread-item.alert-thread { border-color: rgba(255,77,109,.3); background: rgba(255,77,109,.04); }
+.thread-id { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--gold); font-weight: 600; }
+.thread-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.thread-alert { font-size: 12px; color: var(--danger); font-weight: 600; margin-top: 6px; }
+.thread-kw { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+
+/* CHARTS */
+.chart-wrap { position: relative; height: 240px; }
+
+/* HOTSPOTS */
+.hotspot-list { display: flex; flex-direction: column; gap: 8px; }
+.hs-item {
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+  background: var(--surface2); border-radius: 10px;
+}
+.hs-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.hs-high { background: var(--danger); }
+.hs-medium { background: var(--warn); }
+.hs-low { background: var(--safe); }
+.hs-info { flex: 1; }
+.hs-label { font-size: 12px; font-weight: 600; }
+.hs-coords { font-size: 10px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+.hs-size { font-size: 13px; font-weight: 700; color: var(--text); margin-left: auto; }
+
+.empty-state { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; }
+.empty-state .es-icon { font-size: 36px; margin-bottom: 12px; }
+
+/* SEED NOTICE */
+.seed-notice {
+  background: rgba(240,184,74,.08); border: 1px solid rgba(240,184,74,.2);
+  border-radius: 12px; padding: 14px 18px; margin-bottom: 20px;
+  font-size: 13px; color: var(--gold); display: flex; align-items: center; gap: 10px;
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-shield">S</div>
+    <div><div class="sb-brand">SafeVoice</div><div class="sb-sub">Police Dashboard</div></div>
+  </div>
+  <nav class="sb-nav">
+    <button class="sb-item active" onclick="showSection('overview')"><span class="icon">📊</span> Overview</button>
+    <button class="sb-item" onclick="showSection('complaints')"><span class="icon">📋</span> Complaints <span class="sb-badge" id="countBadge">0</span></button>
+    <button class="sb-item" onclick="showSection('map')"><span class="icon">🗺️</span> Heatmap</button>
+    <button class="sb-item" onclick="showSection('threads')"><span class="icon">🧵</span> Crime Threads</button>
+    <button class="sb-item" onclick="showSection('hotspots')"><span class="icon">🔥</span> Hotspots</button>
+    <a href="/" class="sb-item"><span class="icon">📝</span> Report Portal</a>
+    <a href="/sos" class="sb-item"><span class="icon">🚨</span> SOS Monitor</a>
+    <a href="/dataset" class="sb-item"><span class="icon">📊</span> Dataset &amp; Training</a>
+  </nav>
+  <div class="sb-footer">
+    <div class="mongo-dot"><div class="dot" id="mongoStatus"></div><span id="mongoText">Checking DB...</span></div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="page-title" id="pageTitle">Dashboard Overview</div>
+    <div class="topbar-right">
+      <span class="last-updated" id="lastUpdated">Loading...</span>
+      <button class="btn-seed" onclick="seedData()">🌱 Seed Demo Data</button>
+      <button class="btn-refresh" onclick="loadAll()">⟳ Refresh</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="seed-notice" id="seedNotice" style="display:none">
+      ⚡ No data yet. Click <strong>Seed Demo Data</strong> above to populate with 12 sample complaints, then refresh.
+    </div>
+
+    <!-- OVERVIEW SECTION -->
+    <div id="sec-overview">
+      <div class="stat-row">
+        <div class="stat-card"><div class="stat-label">Total Reports</div><div class="stat-value v-total" id="sTotal">—</div><div class="stat-sub">All time</div><div class="stat-icon">📋</div></div>
+        <div class="stat-card"><div class="stat-label">Critical</div><div class="stat-value v-crit" id="sCrit">—</div><div class="stat-sub">Immediate action needed</div><div class="stat-icon">🚨</div></div>
+        <div class="stat-card"><div class="stat-label">High Priority</div><div class="stat-value v-high" id="sHigh">—</div><div class="stat-sub">Urgent response</div><div class="stat-icon">⚠️</div></div>
+        <div class="stat-card"><div class="stat-label">Avg Risk Score</div><div class="stat-value v-avg" id="sAvg">—</div><div class="stat-sub">Out of 100</div><div class="stat-icon">📈</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><span class="card-title">Priority Distribution</span></div>
+          <div class="card-body"><div class="chart-wrap"><canvas id="priorityChart"></canvas></div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-title">7-Day Trend</span></div>
+          <div class="card-body"><div class="chart-wrap"><canvas id="trendChart"></canvas></div></div>
+        </div>
+      </div>
+      <div class="grid-3-1">
+        <div class="card">
+          <div class="card-head"><span class="card-title">Crime Heatmap</span><span class="card-badge" id="hotspotCount">0 hotspots</span></div>
+          <div id="map"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-title">Top Hotspots</span></div>
+          <div class="card-body"><div class="hotspot-list" id="hotspotList"><div class="empty-state"><div class="es-icon">📍</div>No hotspots yet</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPLAINTS SECTION -->
+    <div id="sec-complaints" style="display:none">
+      <div class="card">
+        <div class="card-head"><span class="card-title">All Complaints</span><span class="card-badge" id="complaintsBadge">0</span></div>
+        <div style="overflow-x:auto">
+          <table class="complaints-table">
+            <thead><tr>
+              <th>ID</th><th>Time</th><th>Priority</th><th>Risk</th>
+              <th>Keywords</th><th>IPC</th><th>Evidence</th><th>Location</th>
+            </tr></thead>
+            <tbody id="complaintsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAP SECTION -->
+    <div id="sec-map" style="display:none">
+      <div class="card">
+        <div class="card-head"><span class="card-title">Interactive Crime Heatmap</span></div>
+        <div id="map2" style="height:600px;"></div>
+      </div>
+    </div>
+
+    <!-- THREADS SECTION -->
+    <div id="sec-threads" style="display:none">
+      <div class="card">
+        <div class="card-head"><span class="card-title">Crime Threads — Timeline Stitcher</span><span class="card-badge" id="threadsBadge">0</span></div>
+        <div class="card-body" id="threadsBody"><div class="empty-state"><div class="es-icon">🧵</div>No crime threads detected yet.<br>Submit more reports to enable pattern stitching.</div></div>
+      </div>
+    </div>
+
+    <!-- HOTSPOTS SECTION -->
+    <div id="sec-hotspots" style="display:none">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><span class="card-title">Hotspot Analysis</span></div>
+          <div class="card-body"><div class="hotspot-list" id="hotspotListFull"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-title">Severity Distribution</span></div>
+          <div class="card-body"><div class="chart-wrap"><canvas id="sevChart"></canvas></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+let map1, map2, priorityChart, trendChart, sevChart;
+let allComplaints = [], allHotspots = [], allThreads = [];
+
+const sections = ['overview','complaints','map','threads','hotspots'];
+function showSection(name) {
+  sections.forEach(s => {
+    document.getElementById('sec-'+s).style.display = s===name ? '' : 'none';
+    document.querySelectorAll('.sb-item').forEach((el,i) => {
+      el.classList.toggle('active', el.textContent.toLowerCase().includes(name));
+    });
+  });
+  const titles = {overview:'Dashboard Overview',complaints:'All Complaints',map:'Crime Heatmap',threads:'Crime Threads',hotspots:'Hotspot Analysis'};
+  document.getElementById('pageTitle').textContent = titles[name] || name;
+  if(name==='map' && !map2) initMap2();
+  if(name==='threads') renderThreads();
+  if(name==='hotspots') renderHotspotsFull();
+}
+
+async function loadAll() {
+  document.getElementById('lastUpdated').textContent = 'Refreshing...';
+  await Promise.all([loadStats(), loadComplaints(), loadHotspots(), loadThreads()]);
+  document.getElementById('lastUpdated').textContent = 'Updated '+new Date().toLocaleTimeString();
+}
+
+async function loadStats() {
+  const r = await fetch('/api/health');
+  const h = await r.json();
+  document.getElementById('mongoStatus').className = h.mongo ? 'dot' : 'dot red';
+  document.getElementById('mongoText').textContent = h.mongo ? 'MongoDB connected' : 'In-memory mode';
+
+  const r2 = await fetch('/api/dashboard/stats');
+  const d = await r2.json();
+  document.getElementById('sTotal').textContent = d.total;
+  document.getElementById('sCrit').textContent = d.by_priority.CRITICAL;
+  document.getElementById('sHigh').textContent = d.by_priority.HIGH;
+  document.getElementById('sAvg').textContent = d.avg_risk_score;
+  document.getElementById('countBadge').textContent = d.total;
+
+  if(d.total === 0) { document.getElementById('seedNotice').style.display = 'flex'; return; }
+  document.getElementById('seedNotice').style.display = 'none';
+  renderPriorityChart(d.by_priority);
+  renderTrendChart(d.daily_trend);
+}
+
+async function loadComplaints() {
+  const r = await fetch('/api/dashboard/complaints?limit=100');
+  allComplaints = await r.json();
+  document.getElementById('complaintsBadge').textContent = allComplaints.length;
+  renderComplaintsTable();
+}
+
+async function loadHotspots() {
+  const r = await fetch('/api/dashboard/hotspots');
+  allHotspots = await r.json();
+  document.getElementById('hotspotCount').textContent = allHotspots.length + ' hotspots';
+  renderHotspotList();
+  if(map1) renderMapMarkers(map1);
+}
+
+async function loadThreads() {
+  const r = await fetch('/api/dashboard/threads');
+  allThreads = await r.json();
+  document.getElementById('threadsBadge').textContent = allThreads.length;
+}
+
+function renderPriorityChart(data) {
+  const ctx = document.getElementById('priorityChart');
+  if(priorityChart) priorityChart.destroy();
+  priorityChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Critical','High','Medium','Low'],
+      datasets:[{data:[data.CRITICAL,data.HIGH,data.MEDIUM,data.LOW],
+        backgroundColor:['#ff4d6d','#ffb84d','#4da6ff','#3ddc84'],
+        borderWidth:0, hoverOffset:6}]
+    },
+    options:{plugins:{legend:{position:'bottom',labels:{color:'#6b7280',font:{size:12}}}},cutout:'65%'}
+  });
+}
+
+function renderTrendChart(data) {
+  const ctx = document.getElementById('trendChart');
+  if(trendChart) trendChart.destroy();
+  const labels = Object.keys(data).sort().slice(-7);
+  const values = labels.map(k=>data[k]||0);
+  trendChart = new Chart(ctx, {
+    type:'line',
+    data:{labels,datasets:[{label:'Reports',data:values,
+      borderColor:'#e63950',backgroundColor:'rgba(230,57,80,.1)',
+      fill:true,tension:.4,pointBackgroundColor:'#e63950',pointRadius:4}]},
+    options:{plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#6b7280'},grid:{color:'rgba(255,255,255,.05)'}},y:{ticks:{color:'#6b7280',stepSize:1},grid:{color:'rgba(255,255,255,.05)'}}}}
+  });
+}
+
+function renderComplaintsTable() {
+  const tbody = document.getElementById('complaintsTbody');
+  if(!allComplaints.length){tbody.innerHTML='<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--muted)">No complaints yet</td></tr>';return;}
+  tbody.innerHTML = allComplaints.map(c=>`
+    <tr>
+      <td><span style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--gold)">${c.anonymous_id}</span></td>
+      <td style="font-size:11px;color:var(--muted)">${c.created_at ? c.created_at.slice(0,16).replace('T',' ') : '—'}</td>
+      <td><span class="priority-badge pb-${c.priority}">${c.priority}</span></td>
+      <td style="font-weight:700">${c.risk_score || '—'}</td>
+      <td>${(c.keywords||[]).map(k=>`<span class="kw-tag">${k}</span>`).join('')||'<span style="color:var(--muted);font-size:11px">—</span>'}</td>
+      <td style="font-size:11px">${(c.suggested_ipc||[]).join(', ')||'—'}</td>
+      <td>${c.evidence_hash?`<span class="evidence-hash">${c.evidence_hash.slice(0,12)}...</span>`:'<span style="color:var(--muted);font-size:11px">None</span>'}</td>
+      <td style="font-size:11px;color:var(--muted)">${c.latitude?`${parseFloat(c.latitude).toFixed(3)}, ${parseFloat(c.longitude).toFixed(3)}`:'—'}</td>
+    </tr>`).join('');
+}
+
+let leafletMap1 = null;
+function initMap1() {
+  if(leafletMap1) return;
+  leafletMap1 = L.map('map').setView([13.08, 80.27], 12);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+    {attribution:'&copy;CartoDB',maxZoom:19}).addTo(leafletMap1);
+  map1 = leafletMap1;
+  renderMapMarkers(map1);
+}
+
+let leafletMap2 = null;
+function initMap2() {
+  if(leafletMap2) return;
+  leafletMap2 = L.map('map2').setView([13.08, 80.27], 12);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+    {attribution:'&copy;CartoDB',maxZoom:19}).addTo(leafletMap2);
+  map2 = leafletMap2;
+  renderMapMarkers(map2);
+}
+
+function renderMapMarkers(m) {
+  if(!m) return;
+  allComplaints.forEach(c => {
+    if(!c.latitude || !c.longitude) return;
+    const color = {CRITICAL:'#ff4d6d',HIGH:'#ffb84d',MEDIUM:'#4da6ff',LOW:'#3ddc84'}[c.priority]||'#888';
+    const icon = L.divIcon({html:`<div style="width:14px;height:14px;border-radius:50%;background:${color};border:2px solid rgba(255,255,255,.3);box-shadow:0 0 8px ${color}"></div>`,iconSize:[14,14],iconAnchor:[7,7],className:''});
+    L.marker([c.latitude,c.longitude],{icon}).addTo(m)
+      .bindPopup(`<b style="color:${color}">${c.priority}</b><br>${c.anonymous_id}<br>Risk: ${c.risk_score}/100`);
+  });
+  allHotspots.forEach(h => {
+    if(!h.center) return;
+    const radius = h.size * 200 + 300;
+    const colors = {high:'rgba(255,77,109,.25)',medium:'rgba(255,184,77,.2)',low:'rgba(61,220,132,.15)'};
+    L.circle([h.center.lat,h.center.lng],{radius,color:'transparent',fillColor:colors[h.risk]||colors.low,fillOpacity:0.7}).addTo(m)
+      .bindPopup(`<b>Hotspot #${h.cluster_id}</b><br>Risk: ${h.risk.toUpperCase()}<br>${h.size} reports`);
+  });
+}
+
+function renderHotspotList() {
+  const el = document.getElementById('hotspotList');
+  if(!allHotspots.length){el.innerHTML='<div class="empty-state"><div class="es-icon">📍</div>Need 5+ reports with location for hotspot detection</div>';return;}
+  el.innerHTML = allHotspots.map(h=>`
+    <div class="hs-item">
+      <div class="hs-dot hs-${h.risk}"></div>
+      <div class="hs-info">
+        <div class="hs-label">Cluster #${h.cluster_id} — ${h.risk.toUpperCase()}</div>
+        <div class="hs-coords">${h.center.lat.toFixed(4)}, ${h.center.lng.toFixed(4)}</div>
+      </div>
+      <div class="hs-size">${h.size} 📍</div>
+    </div>`).join('');
+}
+
+function renderHotspotsFull() {
+  renderHotspotList();
+  document.getElementById('hotspotListFull').innerHTML = document.getElementById('hotspotList').innerHTML;
+  const ctx = document.getElementById('sevChart');
+  if(sevChart) sevChart.destroy();
+  const counts = {critical:0,high:0,medium:0,low:0};
+  allComplaints.forEach(c=>{if(c.severity&&counts[c.severity]!==undefined)counts[c.severity]++;});
+  sevChart = new Chart(ctx,{type:'bar',data:{labels:['Critical','High','Medium','Low'],datasets:[{data:[counts.critical,counts.high,counts.medium,counts.low],backgroundColor:['#ff4d6d','#ffb84d','#4da6ff','#3ddc84'],borderRadius:8,borderSkipped:false}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#6b7280'},grid:{display:false}},y:{ticks:{color:'#6b7280',stepSize:1},grid:{color:'rgba(255,255,255,.05)'}}}}});
+}
+
+function renderThreads() {
+  const el = document.getElementById('threadsBody');
+  if(!allThreads.length){el.innerHTML='<div class="empty-state"><div class="es-icon">🧵</div>No threads detected yet. Need multiple reports in same area/timeframe.</div>';return;}
+  el.innerHTML = allThreads.map(t=>`
+    <div class="thread-item ${t.alert?'alert-thread':''}">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span class="thread-id">${t.thread_id}</span>
+        <span class="priority-badge pb-${t.max_severity.toUpperCase()}">${t.max_severity.toUpperCase()}</span>
+      </div>
+      <div class="thread-meta">${t.complaint_count} linked reports · ${t.time_span_hours ? t.time_span_hours+'h span' : 'unknown timespan'} · IDs: ${t.complaint_ids.slice(0,3).join(', ')}${t.complaint_ids.length>3?'...':''}</div>
+      ${t.alert_message?`<div class="thread-alert">⚠️ ${t.alert_message}</div>`:''}
+      <div class="thread-kw">${(t.common_keywords||[]).map(k=>`<span class="kw-tag">${k}</span>`).join('')}</div>
+    </div>`).join('');
+}
+
+async function seedData() {
+  const btn = document.querySelector('.btn-seed');
+  btn.textContent = '⏳ Seeding...'; btn.disabled = true;
+  const r = await fetch('/api/seed', {method:'POST'});
+  const d = await r.json();
+  btn.textContent = '✅ '+d.message; 
+  setTimeout(()=>{btn.textContent='🌱 Seed Demo Data';btn.disabled=false;},3000);
+  await loadAll();
+}
+
+// Init
+window.addEventListener('load', async ()=>{
+  initMap1();
+  await loadAll();
+});
+</script>
+</body>
+</html>

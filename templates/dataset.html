@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SafeVoice — Dataset & Model Training</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet"/>
+<style>
+:root{--primary:#7c3aed;--success:#059669;--danger:#dc2626;--warn:#d97706;--info:#0284c7;}
+body{background:#0f0f1a;color:#e2e8f0;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;}
+.navbar{background:linear-gradient(135deg,#1e0a3c,#2d1b69);border-bottom:1px solid #4c1d95;}
+.navbar-brand{font-weight:800;font-size:1.4rem;color:#a78bfa!important;}
+.card{background:#1a1a2e;border:1px solid #2d2d4e;border-radius:12px;}
+.card-header{background:linear-gradient(135deg,#1e0a3c,#2d1b69);border-radius:12px 12px 0 0!important;border-bottom:1px solid #4c1d95;}
+.badge-critical{background:#7f1d1d;color:#fca5a5;}
+.badge-high{background:#7c2d12;color:#fdba74;}
+.badge-medium{background:#713f12;color:#fde047;}
+.badge-low{background:#14532d;color:#86efac;}
+.stat-box{background:#12122a;border:1px solid #2d2d4e;border-radius:10px;padding:1.2rem;text-align:center;}
+.stat-number{font-size:2.2rem;font-weight:800;color:#a78bfa;}
+.stat-label{font-size:.8rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em;}
+.table{color:#e2e8f0;}
+.table>:not(caption)>*>*{background:transparent;border-color:#2d2d4e;}
+.table tbody tr:hover{background:#1e1e35;}
+.btn-purple{background:var(--primary);color:#fff;border:none;}
+.btn-purple:hover{background:#6d28d9;color:#fff;}
+.accuracy-bar{height:12px;border-radius:6px;background:#1e293b;}
+.accuracy-fill{height:100%;border-radius:6px;transition:width 1s ease;}
+.filter-btn{border:1px solid #4c1d95;background:transparent;color:#a78bfa;border-radius:20px;padding:.3rem .9rem;font-size:.8rem;cursor:pointer;transition:all .2s;}
+.filter-btn.active,.filter-btn:hover{background:#4c1d95;color:#fff;}
+.upload-zone{border:2px dashed #4c1d95;border-radius:12px;padding:2rem;text-align:center;cursor:pointer;transition:all .2s;}
+.upload-zone:hover{border-color:#7c3aed;background:#1e0a3c22;}
+#toast-container{position:fixed;top:1rem;right:1rem;z-index:9999;}
+</style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark px-3 py-2">
+  <a class="navbar-brand" href="/"><i class="bi bi-shield-fill-check me-2"></i>SafeVoice</a>
+  <div class="ms-auto d-flex gap-2">
+    <a href="/" class="btn btn-sm btn-outline-light">Report</a>
+    <a href="/dashboard" class="btn btn-sm btn-outline-light">Dashboard</a>
+    <a href="/sos" class="btn btn-sm btn-outline-danger">SOS</a>
+    <a href="/dataset" class="btn btn-sm btn-purple">Dataset</a>
+  </div>
+</nav>
+
+<div id="toast-container"></div>
+
+<div class="container-fluid py-4 px-4">
+
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col">
+      <h2 class="fw-bold"><i class="bi bi-database-fill me-2 text-purple" style="color:#a78bfa"></i>Dataset & Model Training</h2>
+      <p class="text-muted">View, download, and manage training data. Retrain the ML severity classifier.</p>
+    </div>
+  </div>
+
+  <!-- Stats row -->
+  <div class="row g-3 mb-4" id="stats-row">
+    <div class="col-6 col-md-3"><div class="stat-box"><div class="stat-number" id="stat-total">—</div><div class="stat-label">Total Samples</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-box"><div class="stat-number" id="stat-accuracy" style="color:#34d399">—%</div><div class="stat-label">Model Accuracy</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-box"><div class="stat-number" id="stat-files">—</div><div class="stat-label">Dataset Files</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-box"><div class="stat-number" id="stat-trained" style="color:#f59e0b">—</div><div class="stat-label">Model Status</div></div></div>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- Left: Dataset files -->
+    <div class="col-lg-4">
+
+      <!-- Dataset files list -->
+      <div class="card mb-4">
+        <div class="card-header py-2 px-3 d-flex justify-content-between align-items-center">
+          <span class="fw-semibold"><i class="bi bi-file-earmark-spreadsheet me-2"></i>Dataset Files</span>
+          <a href="/api/dataset/download-all" class="btn btn-sm btn-purple"><i class="bi bi-download me-1"></i>Download All</a>
+        </div>
+        <div class="card-body p-0" id="file-list">
+          <div class="text-center py-4 text-muted">Loading…</div>
+        </div>
+      </div>
+
+      <!-- Model accuracy card -->
+      <div class="card mb-4">
+        <div class="card-header py-2 px-3"><span class="fw-semibold"><i class="bi bi-cpu me-2"></i>ML Model Status</span></div>
+        <div class="card-body" id="model-status-card">
+          <div class="text-center py-3 text-muted">Loading…</div>
+        </div>
+      </div>
+
+      <!-- Retrain card -->
+      <div class="card">
+        <div class="card-header py-2 px-3"><span class="fw-semibold"><i class="bi bi-arrow-repeat me-2"></i>Retrain Model</span></div>
+        <div class="card-body">
+          <p class="text-muted small mb-3">Retrain the severity classifier on all available dataset CSVs. Or upload a custom CSV to add more training data.</p>
+          <div class="upload-zone mb-3" id="upload-zone" onclick="document.getElementById('csv-upload').click()">
+            <i class="bi bi-cloud-upload fs-2 text-muted"></i>
+            <div class="mt-2 text-muted small">Click to upload custom CSV<br><code class="text-secondary">text, severity, label</code></div>
+          </div>
+          <input type="file" id="csv-upload" accept=".csv" class="d-none" onchange="uploadAndTrain(this)"/>
+          <button class="btn btn-purple w-100" onclick="trainModel()">
+            <i class="bi bi-play-fill me-2"></i>Retrain on All Data
+          </button>
+          <div id="train-result" class="mt-3"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Data preview table -->
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-header py-2 px-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <span class="fw-semibold"><i class="bi bi-table me-2"></i>Data Preview <span class="text-muted small fw-normal">(first 50 rows per file)</span></span>
+          <div class="d-flex gap-2 flex-wrap" id="severity-filters">
+            <button class="filter-btn active" onclick="filterTable('all',this)">All</button>
+            <button class="filter-btn" onclick="filterTable('critical',this)"><span class="badge badge-critical">Critical</span></button>
+            <button class="filter-btn" onclick="filterTable('high',this)"><span class="badge badge-high">High</span></button>
+            <button class="filter-btn" onclick="filterTable('medium',this)"><span class="badge badge-medium">Medium</span></button>
+            <button class="filter-btn" onclick="filterTable('low',this)"><span class="badge badge-low">Low</span></button>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <div class="p-3 border-bottom" style="border-color:#2d2d4e!important">
+            <input type="text" class="form-control form-control-sm" id="search-box" placeholder="Search in dataset…" oninput="filterTable(currentFilter, null)" style="background:#12122a;border-color:#4c1d95;color:#e2e8f0;max-width:320px"/>
+          </div>
+          <div class="table-responsive" style="max-height:600px;overflow-y:auto;">
+            <table class="table table-sm mb-0" id="data-table">
+              <thead style="position:sticky;top:0;background:#1a1a2e;z-index:1">
+                <tr>
+                  <th class="ps-3">#</th>
+                  <th>Text</th>
+                  <th>Severity</th>
+                  <th>Label</th>
+                  <th>Source</th>
+                </tr>
+              </thead>
+              <tbody id="data-tbody">
+                <tr><td colspan="5" class="text-center py-4 text-muted">Loading dataset…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="p-2 text-end text-muted small" id="row-count"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let allRows = [];
+let currentFilter = 'all';
+const SEVERITY_COLORS = {critical:'badge-critical',high:'badge-high',medium:'badge-medium',low:'badge-low'};
+
+function toast(msg, type='success'){
+  const div = document.createElement('div');
+  div.className = `alert alert-${type} alert-dismissible shadow`;
+  div.innerHTML = `${msg}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+  document.getElementById('toast-container').appendChild(div);
+  setTimeout(()=>div.remove(), 4000);
+}
+
+async function loadAll(){
+  await Promise.all([loadFiles(), loadModelStatus(), loadPreview()]);
+}
+
+async function loadFiles(){
+  try{
+    const r = await fetch('/api/dataset/list');
+    const files = await r.json();
+    document.getElementById('stat-files').textContent = files.length;
+    let total = 0;
+    let html = '';
+    files.forEach(f=>{
+      total += f.rows;
+      html += `<div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom" style="border-color:#2d2d4e!important">
+        <div>
+          <div class="fw-semibold small">${f.filename}</div>
+          <div class="text-muted" style="font-size:.75rem">${f.rows} rows · ${f.size_kb} KB</div>
+        </div>
+        <a href="/api/dataset/download/${f.filename}" class="btn btn-sm btn-outline-secondary btn-purple" style="background:transparent;border-color:#4c1d95;color:#a78bfa;font-size:.75rem">
+          <i class="bi bi-download"></i>
+        </a>
+      </div>`;
+    });
+    document.getElementById('file-list').innerHTML = html || '<div class="p-3 text-muted">No files found</div>';
+    document.getElementById('stat-total').textContent = total;
+  }catch(e){ console.error(e); }
+}
+
+async function loadModelStatus(){
+  try{
+    const r = await fetch('/api/model/accuracy');
+    const d = await r.json();
+    const trained = d.trained;
+    const acc = d.accuracy || 0;
+    document.getElementById('stat-accuracy').textContent = trained ? acc+'%' : 'N/A';
+    document.getElementById('stat-trained').textContent  = trained ? 'Trained' : 'Untrained';
+    document.getElementById('stat-trained').style.color  = trained ? '#34d399' : '#f59e0b';
+
+    const color = acc >= 85 ? '#34d399' : acc >= 70 ? '#f59e0b' : '#f87171';
+    document.getElementById('model-status-card').innerHTML = `
+      <div class="mb-3">
+        <div class="d-flex justify-content-between mb-1">
+          <span class="small text-muted">Accuracy</span>
+          <span class="fw-bold" style="color:${color}">${trained ? acc+'%' : 'Not trained'}</span>
+        </div>
+        <div class="accuracy-bar">
+          <div class="accuracy-fill" style="width:${acc}%;background:${color}"></div>
+        </div>
+      </div>
+      <div class="small text-muted">
+        <div><i class="bi bi-database me-1"></i>Trained on <strong>${d.samples||0}</strong> samples</div>
+        <div class="mt-1"><i class="bi bi-clock me-1"></i>${d.trained_at ? new Date(d.trained_at).toLocaleString() : '—'}</div>
+        <div class="mt-1"><i class="bi bi-check2-circle me-1 text-success"></i>Status: <strong style="color:${trained?'#34d399':'#f59e0b'}">${trained?'Model ready':'Needs training'}</strong></div>
+      </div>
+      ${acc < 85 && trained ? `<div class="alert mt-3 p-2" style="background:#422006;border-color:#92400e;font-size:.8rem"><i class="bi bi-exclamation-triangle me-1"></i>Accuracy below 85%. Add more training data and retrain.</div>` : ''}
+      ${acc >= 85 ? `<div class="alert mt-3 p-2" style="background:#052e16;border-color:#166534;font-size:.8rem"><i class="bi bi-check-circle me-1"></i>Model meets 85%+ accuracy target.</div>` : ''}
+    `;
+  }catch(e){ console.error(e); }
+}
+
+async function loadPreview(){
+  try{
+    allRows = [];
+    const listR = await fetch('/api/dataset/list');
+    const files = await listR.json();
+    for(const f of files){
+      const r = await fetch(`/api/dataset/preview/${f.filename}`);
+      const rows = await r.json();
+      rows.forEach(row=>{ row._source = f.filename; allRows.push(row); });
+    }
+    renderTable(allRows);
+  }catch(e){ console.error(e); }
+}
+
+function renderTable(rows){
+  const tbody = document.getElementById('data-tbody');
+  if(!rows.length){
+    tbody.innerHTML='<tr><td colspan="5" class="text-center py-4 text-muted">No data</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map((r,i)=>{
+    const sev = (r.severity||'low').toLowerCase();
+    const badgeCls = SEVERITY_COLORS[sev]||'badge-low';
+    const text = (r.text||'').replace(/"/g,'').substring(0,100)+'…';
+    return `<tr>
+      <td class="ps-3 text-muted small">${i+1}</td>
+      <td style="max-width:380px;font-size:.85rem">${text}</td>
+      <td><span class="badge ${badgeCls}">${sev}</span></td>
+      <td class="text-center"><code>${r.label||''}</code></td>
+      <td class="text-muted small">${(r._source||'').replace('.csv','')}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('row-count').textContent = `Showing ${rows.length} rows`;
+}
+
+function filterTable(severity, btn){
+  if(btn){
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = severity;
+  }
+  const search = (document.getElementById('search-box').value||'').toLowerCase();
+  let filtered = allRows;
+  if(severity !== 'all') filtered = filtered.filter(r=>(r.severity||'').toLowerCase()===severity);
+  if(search) filtered = filtered.filter(r=>(r.text||'').toLowerCase().includes(search));
+  renderTable(filtered);
+}
+
+async function trainModel(customFile=null){
+  const btn = document.querySelector('[onclick="trainModel()"]');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Training…';
+  const result = document.getElementById('train-result');
+  result.innerHTML = '<div class="text-muted small">Training model… this may take a few seconds.</div>';
+  try{
+    const fd = new FormData();
+    if(customFile) fd.append('csv', customFile);
+    const r = await fetch('/api/train', {method:'POST', body:fd});
+    const d = await r.json();
+    if(d.trained){
+      const acc = d.accuracy;
+      const color = acc >= 85 ? '#34d399' : acc >= 70 ? '#f59e0b' : '#f87171';
+      result.innerHTML = `
+        <div class="p-3 rounded mt-2" style="background:#052e16;border:1px solid #166534">
+          <div class="fw-bold" style="color:${color}"><i class="bi bi-check-circle me-2"></i>Training complete!</div>
+          <div class="small mt-1">Accuracy: <strong style="color:${color}">${acc}%</strong> on ${d.samples} samples</div>
+          ${acc<85?'<div class="text-warning small mt-1">⚠ Below 85% target. Consider adding more diverse training data.</div>':''}
+        </div>`;
+      toast(`Model trained — ${acc}% accuracy`, acc>=85?'success':'warning');
+      await loadModelStatus();
+    } else {
+      result.innerHTML = `<div class="alert alert-warning p-2 small mt-2">${d.error||'Training failed'}</div>`;
+    }
+  }catch(e){
+    result.innerHTML = `<div class="alert alert-danger p-2 small mt-2">Error: ${e.message}</div>`;
+  }
+  btn.disabled = false;
+  btn.innerHTML = '<i class="bi bi-play-fill me-2"></i>Retrain on All Data';
+}
+
+function uploadAndTrain(input){
+  const file = input.files[0];
+  if(!file) return;
+  document.getElementById('upload-zone').innerHTML = `<i class="bi bi-file-check fs-2 text-success"></i><div class="mt-2 small text-success">${file.name} ready</div>`;
+  trainModel(file);
+}
+
+// drag-drop
+const uz = document.getElementById('upload-zone');
+uz.addEventListener('dragover', e=>{e.preventDefault();uz.style.borderColor='#7c3aed';});
+uz.addEventListener('dragleave', ()=>{uz.style.borderColor='#4c1d95';});
+uz.addEventListener('drop', e=>{
+  e.preventDefault();uz.style.borderColor='#4c1d95';
+  const f = e.dataTransfer.files[0];
+  if(f){ document.getElementById('csv-upload').files=e.dataTransfer.files; uploadAndTrain({files:[f]}); }
+});
+
+loadAll();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

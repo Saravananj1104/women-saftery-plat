@@ -1,0 +1,61 @@
+text,severity,label
+"Women faced sexual violence in a conflict zone",critical,3
+"A survivor of domestic violence was repeatedly beaten by her spouse over months",critical,3
+"Acid was thrown on a woman's face by a rejected suitor",critical,3
+"A minor was trafficked and forced into labor",critical,3
+"A woman was honor killed by her own family members",critical,3
+"A person was held in debt bondage and subjected to physical abuse",critical,3
+"Someone was forced into marriage under threat of violence",critical,3
+"A woman was murdered by her husband after years of domestic abuse",critical,3
+"A survivor reported being gang raped on her way home from work",critical,3
+"A woman was pushed down the stairs by her partner during an argument",critical,3
+"Domestic violence reported with pattern of repeated physical assault",high,2
+"A woman reported being followed to work every day for several weeks",high,2
+"Anonymous reports of sexual harassment at a workplace emerged",high,2
+"A person received threatening messages related to a court case",high,2
+"A neighbor repeatedly made unwanted sexual advances toward a woman",high,2
+"A survivor described repeated groping in public transport",high,2
+"An employer pressured employees for sexual favors in exchange for promotion",high,2
+"A woman reported online harassment including doxxing of her home address",high,2
+"A student was coerced by a teacher with threats related to grades",high,2
+"A woman reported repeated unwanted contact from a person she rejected",high,2
+"Female workers at a factory reported widespread verbal sexual harassment",medium,1
+"Catcalling incidents near a university campus were reported by students",medium,1
+"Women reported discomfort with unsolicited comments in a public park",medium,1
+"A woman described persistent unwanted attention from a coworker",medium,1
+"Inappropriate messages were sent through workplace communication platforms",medium,1
+"A professor made sexist remarks during lectures in front of students",medium,1
+"Gender-based microaggressions were reported in a corporate setting",medium,1
+"A woman reported being stared at aggressively during her daily commute",medium,1
+"Unwanted physical contact was described during a social event",medium,1
+"A woman complained about a man who kept approaching her at the gym",medium,1
+"Women reported feeling unsafe at bus stops during evening hours",low,0
+"Anonymous reports cited suspicious individuals near a school compound",low,0
+"A woman reported an unfamiliar car following her route home twice",low,0
+"Residents complained about groups of men gathered outside homes at night",low,0
+"A woman reported that a neighbor seemed to be monitoring her schedule",low,0
+"Several women noted an unknown man lingering near the park every evening",low,0
+"Reports of men taking photos of women in public without consent",low,0
+"Women described feeling watched in a neighborhood undergoing construction",low,0
+"Anonymous tip about someone asking residents about women living alone",low,0
+"A woman felt uncomfortable when a stranger asked many personal questions",low,0
+"Repeated reports of following behavior on college campuses",high,2
+"Online harassment targeted women journalists with personal threats",high,2
+"A helpline received calls about coercive control in relationships",high,2
+"Witnesses reported a man grabbing a woman outside a mall",high,2
+"A woman was prevented from leaving home by her partner for days",high,2
+"A survivor described being tracked via phone without her knowledge",high,2
+"A woman was threatened with revenge porn unless she complied with demands",high,2
+"Repeated physical intimidation was used to silence a domestic abuse victim",high,2
+"A woman reported being locked out of her own house by an abusive partner",high,2
+"Multiple women reported the same man for repeated unwanted contact",high,2
+"Gender-based violence awareness campaigns highlighted street harassment",medium,1
+"Women reported verbal abuse from passengers when traveling alone at night",medium,1
+"Online spaces were used to make derogatory comments targeting women",medium,1
+"Workplace survey revealed widespread experience of inappropriate humor",medium,1
+"Women in rural areas reported discomfort with male community leaders",medium,1
+"A student complained about a professor who made personal remarks in class",medium,1
+"Comments about appearance were regularly made to women in an office setting",medium,1
+"Women described unwanted contact from strangers during public events",medium,1
+"A helpline received reports of low-level but persistent online harassment",medium,1
+"Surveillance of a women's shelter was reported by residents",low,0

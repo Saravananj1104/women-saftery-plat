@@ -1,0 +1,309 @@
+text,severity,label
+"A man tried to rape me near the bus stop last night",critical,3
+"I was sexually assaulted by my employer in the office",critical,3
+"Someone attempted to kidnap me from the parking lot",critical,3
+"A person stabbed me with a knife near the market",critical,3
+"I was abducted in a vehicle and held against my will",critical,3
+"The man pulled out a gun and threatened to shoot me",critical,3
+"I was brutally attacked and beaten by a group of men",critical,3
+"Someone attempted to murder me last night near my home",critical,3
+"A drunk man assaulted me and tried to drag me into an alley",critical,3
+"I was held at knifepoint and robbed near the metro station",critical,3
+"Someone tried to strangle me in the elevator of my apartment building",critical,3
+"A man forced himself on me in the auto rickshaw and sexually abused me",critical,3
+"I was gang assaulted on my way home from work",critical,3
+"Someone attempted to abduct my child from school",critical,3
+"A person tried to push me off the terrace of my building",critical,3
+"I was acid attacked by my former partner near my workplace",critical,3
+"Someone tried to set fire to my house with me inside",critical,3
+"A man broke into my home and sexually assaulted me",critical,3
+"I was tied up and beaten by multiple men near the highway",critical,3
+"Someone tried to run me over with a vehicle intentionally",critical,3
+"Armed robbers attacked our house and threatened to kill us",critical,3
+"A man tried to rape my daughter near the school gate",critical,3
+"I was abducted and taken to an unknown location",critical,3
+"Someone shot at me from a moving vehicle near my colony",critical,3
+"I was tortured and held captive for several days",critical,3
+"A man has been stalking me for three weeks and follows me everywhere",high,2
+"I am receiving constant threatening phone calls from an unknown number",high,2
+"Someone is regularly harassing me and making lewd gestures",high,2
+"A colleague molested me at the office party",high,2
+"A man touched me inappropriately on the crowded bus",high,2
+"I am being cyberstalked and someone is threatening to share my photos",high,2
+"My neighbor keeps trying to forcibly enter my house when I am alone",high,2
+"A man grabbed me from behind and tried to drag me",high,2
+"I have been receiving threatening messages asking me to meet alone",high,2
+"Someone has been following me from office to my home every day",high,2
+"A man attempted to outrage my modesty near the park",high,2
+"I was verbally abused and physically pushed by an auto driver",high,2
+"My ex-partner keeps coming to my workplace and threatening me",high,2
+"Someone is blackmailing me with private photographs",high,2
+"A group of boys have been regularly teasing me on my way to college",high,2
+"I have been getting obscene phone calls at all hours of the night",high,2
+"A man grabbed my arm and tried to pull me into his car",high,2
+"My neighbor has been peeping into my room through the window",high,2
+"I was forcibly kissed by a man in the lift of my building",high,2
+"Someone is threatening to harm my family unless I comply with their demands",high,2
+"A man followed me into the ladies washroom at the mall",high,2
+"I am being stalked by someone who sends me gifts I never asked for",high,2
+"My superior at work is sexually harassing me and threatening my job",high,2
+"A man tried to outrage my modesty in the crowded market",high,2
+"Someone is repeatedly calling me late at night with obscene messages",high,2
+"A man has been sending me threatening letters about my daily routine",high,2
+"I was forcibly held back by a man when I tried to leave the party",high,2
+"My ex-boyfriend is threatening to upload private videos of me online",high,2
+"Someone is spreading false and defamatory rumors about me in the neighborhood",high,2
+"A man tried to impersonate a police officer to take me away",high,2
+"I was groped by multiple men in the crowded train during rush hour",high,2
+"Someone threatened me with a knife to get into his vehicle",high,2
+"A man is intimidating me and my family to drop a legal complaint",high,2
+"My landlord keeps entering my flat without permission and has made advances",high,2
+"Men at the construction site regularly make inappropriate remarks and gestures",high,2
+"I was inappropriately touched by a medical staff during consultation",high,2
+"Someone keeps leaving obscene notes at my door every morning",high,2
+"A man threatened to harm me if I reported his behavior to the police",high,2
+"I was verbally harassed and intimidated at the bus stop by a group of men",medium,1
+"A man made uncomfortable comments about my appearance on the street",medium,1
+"Someone keeps staring at me inappropriately in the office canteen",medium,1
+"I received an uncomfortable touch on my shoulder from a male colleague",medium,1
+"A man made an obscene gesture at me through the car window",medium,1
+"Some boys made loud inappropriate remarks as I passed by on the street",medium,1
+"A man in the bus repeatedly pressed against me despite there being space",medium,1
+"I was made uncomfortable by sexually suggestive remarks in the workplace",medium,1
+"A stranger made unwanted comments about my clothes at the shopping mall",medium,1
+"Someone sent me unsolicited messages with inappropriate content",medium,1
+"A coworker made uncomfortable jokes about my appearance repeatedly",medium,1
+"Men at the gym make inappropriate comments about women exercising",medium,1
+"A man tried to click photographs of me without my consent in public",medium,1
+"I was catcalled and whistled at multiple times near the college",medium,1
+"A male teacher made uncomfortable comments about female students",medium,1
+"My manager made unwanted personal remarks about my appearance at work",medium,1
+"Someone tried to rub against me in the elevator at my apartment",medium,1
+"A man kept offering me a ride home despite my repeated refusals",medium,1
+"I was made uncomfortable by lewd songs played loudly by men nearby",medium,1
+"A man in the metro made uncomfortable eye contact and followed me for a stop",medium,1
+"Inappropriate touching on the hand by a relative that made me uncomfortable",medium,1
+"A man made a sexually suggestive comment while I was jogging",medium,1
+"Someone sent me a friend request followed by inappropriate messages",medium,1
+"A delivery man lingered inappropriately and made uncomfortable remarks",medium,1
+"Men outside the liquor shop make inappropriate comments to passing women",medium,1
+"A man at the bus stop tried to initiate an uncomfortable conversation",medium,1
+"My senior made me feel uncomfortable by repeatedly complimenting my appearance",medium,1
+"Some boys drove slowly beside me making uncomfortable comments",medium,1
+"A man at the gym kept unnecessarily adjusting equipment near me and staring",medium,1
+"An unknown person touched my hair without consent in a crowded place",medium,1
+"A man made uncomfortable remarks about women in the meeting",medium,1
+"I felt uncomfortable when my teacher called me alone after class for no reason",medium,1
+"Someone kept appearing wherever I went but I cannot confirm if being followed",medium,1
+"A man in the park stared at me uncomfortably while I was exercising",medium,1
+"My neighbor gives me uncomfortable looks whenever I enter or leave my flat",medium,1
+"A suspicious man was loitering near my house since last two days",low,0
+"I noticed a stranger watching our building from across the street consistently",low,0
+"Someone has been parking their vehicle near my home every evening and watching",low,0
+"A person was asking my neighbors about my daily schedule",low,0
+"I feel I am being watched but have no concrete evidence yet",low,0
+"A man keeps appearing in areas I visit but I am not sure it is intentional",low,0
+"Someone unfamiliar was hanging around near the ladies hostel entrance",low,0
+"A man was sitting near my regular jogging route watching women passing",low,0
+"I noticed the same unknown vehicle parked outside my office for multiple days",low,0
+"Some strangers were asking children in the neighborhood about families inside",low,0
+"A person was looking into cars parked in our colony at night",low,0
+"Unknown men were gathered near the school gate during pickup time",low,0
+"A man was found taking notes near my building entrance multiple times",low,0
+"Someone was trying doors in our building claiming to be looking for an address",low,0
+"I saw a man clicking photographs of women from a distance at the park",low,0
+"A suspicious person was found near the ladies toilet in the park",low,0
+"Men were drinking in a group near our residential area creating nuisance",low,0
+"A stranger approached me asking for my name and phone number on the road",low,0
+"Some boys have been creating a nuisance near the college entrance regularly",low,0
+"I saw someone looking into a ground floor apartment through the window",low,0
+"An unknown man knocked on my door claiming to be from maintenance without ID",low,0
+"Someone keeps disconnecting their call when I answer from my phone",low,0
+"Drunk men were causing a disturbance outside our apartment building last night",low,0
+"A man was watching women from outside the gym through the glass partition",low,0
+"I noticed an unfamiliar person in our office area who could not explain their presence",low,0
+"A man attacked and raped a woman in the neighborhood near the bus stop",critical,3
+"I was forcibly taken into a room and assaulted at the party",critical,3
+"Someone tried to strangle me when I resisted their advances",critical,3
+"A man broke into my flat and tried to sexually assault me",critical,3
+"I was physically attacked with a weapon while returning home",critical,3
+"A group of men attacked me and tried to abduct me in broad daylight",critical,3
+"Someone poured acid on me near the market area",critical,3
+"I was kidnapped and held in an unknown location for two days",critical,3
+"A man tried to push me onto the train tracks at the railway station",critical,3
+"I was beaten severely when I refused to comply with sexual demands",critical,3
+"Someone tried to kill me by pushing me from a moving vehicle",critical,3
+"A man entered my room at night and attempted to assault me",critical,3
+"I was gang raped by unknown assailants on my way home",critical,3
+"Someone threatened me with a knife and forced me into sexual acts",critical,3
+"A man attacked me with a rod and tried to abduct me from the street",critical,3
+"I was held captive and repeatedly assaulted over multiple days",critical,3
+"Someone tried to drown me when I resisted their advances near the river",critical,3
+"A man attempted to strangle me when I raised an alarm",critical,3
+"I was forcibly dragged into a van and assaulted by multiple men",critical,3
+"Someone tried to throw me off a moving bus when I rejected them",critical,3
+"A man has been following me for over a month watching my every move",high,2
+"Someone is repeatedly sending me threatening messages with location details",high,2
+"A person has been harassing me and my family by phone and in person",high,2
+"I was molested by a security guard at the premises late in the evening",high,2
+"A man touched me inappropriately and ran away in the crowded market",high,2
+"Someone has been creating fake social media profiles to defame me",high,2
+"My neighbor tries to force his way into my flat whenever I am alone",high,2
+"A man grabbed my hand and tried to pull me toward a secluded area",high,2
+"I have been receiving death threats related to my refusal to comply",high,2
+"A person follows me every day from the metro to my workplace",high,2
+"A man attempted to outrage my modesty and ran away near the temple",high,2
+"I was verbally abused and pushed down by an unknown man on the road",high,2
+"My former partner threatens me with violence regularly after our separation",high,2
+"Someone is threatening to hurt me if I do not drop my police complaint",high,2
+"A group of boys have been making lewd gestures and following me to college",high,2
+"I have been receiving calls at night with abusive language and threats",high,2
+"A man grabbed my dupatta and pulled me toward him near the park",high,2
+"My neighbor has installed a camera pointing at my flat from his balcony",high,2
+"I was inappropriately touched by a person I trusted in a family gathering",high,2
+"Someone is threatening to harm my child if I speak about the incident",high,2
+"A man followed me into a shop and made uncomfortable physical contact",high,2
+"I am being stalked by someone who knows my schedule and daily routine",high,2
+"My employer is sexually harassing me and threatening my contract renewal",high,2
+"A man made sexually explicit comments and moved toward me aggressively",high,2
+"Someone is sending threatening letters to my home about my movements",high,2
+"I was molested by an auto driver who took a wrong route deliberately",high,2
+"A person is posting my home address on social media with threats",high,2
+"My ex threatens to harm my parents if I do not come back to him",high,2
+"A man tried to pull my headscarf forcefully in the crowded bus",high,2
+"Someone at work is using their position to coerce me into compliance",high,2
+"A man in the park repeatedly made comments about my body while I jogged",medium,1
+"I was made uncomfortable by whistling and remarks as I walked to college",medium,1
+"A colleague repeatedly stares at me and makes uncomfortable jokes",medium,1
+"I received an unsolicited hug from a male acquaintance that made me uneasy",medium,1
+"A man made comments about my physical appearance in a team meeting",medium,1
+"Some men made loud comments about my clothes as I passed them on the road",medium,1
+"A man in the train kept his leg pressed against mine despite my protests",medium,1
+"I was made uncomfortable by a personal remark from my department head",medium,1
+"A stranger made unwanted comments about my ethnicity and appearance",medium,1
+"Someone sent me repeated text messages of a suggestive nature",medium,1
+"A coworker made a sexist joke that made several women uncomfortable",medium,1
+"Men at the construction site gesture and make sounds as I walk past daily",medium,1
+"A man tried to film me through his phone in the crowded marketplace",medium,1
+"I was verbally harassed by boys near the cinema while waiting for my ride",medium,1
+"A teacher made comments about female students being too sensitive",medium,1
+"My manager makes personal comments about what I wear to work",medium,1
+"Someone in the elevator pressed too close to me and stared uncomfortably",medium,1
+"A man repeatedly drove past me slowly while I waited at the bus stop",medium,1
+"I was made uncomfortable by loud remarks about my appearance at a family event",medium,1
+"A man in the library kept moving seats to be near me and staring",medium,1
+"Unwanted physical contact from a friend at a social gathering made me uneasy",medium,1
+"A man shouted uncomfortable remarks while I was exercising in the park",medium,1
+"Someone sent me photos of myself taken without my consent",medium,1
+"A delivery executive made uncomfortable personal remarks at the doorstep",medium,1
+"Men near the tea stall regularly comment on women walking past",medium,1
+"A man at the wedding made repeated comments on my appearance and clothes",medium,1
+"My senior colleague interrupted my presentation with gender related remarks",medium,1
+"Some boys drove alongside me making offensive comments on my way home",medium,1
+"A man at the gym repeatedly positioned himself near me and stared",medium,1
+"Someone touched my hand in a crowded queue in an uncomfortable way",medium,1
+"A male colleague made remarks about preferring male workers over women",medium,1
+"I felt uncomfortable when a male teacher gave excessive attention to female students",medium,1
+"Someone unknown seems to walk behind me on my route but I cannot confirm",medium,1
+"A man stared continuously at me in the bus making me very uncomfortable",medium,1
+"My landlord mentioned he prefers to check on flats of single women personally",medium,1
+"A man was sitting in a parked car watching women enter a residential colony",low,0
+"I saw someone unfamiliar taking interest in children playing near our building",low,0
+"An unknown car has been following the same route as my school bus regularly",low,0
+"A person was asking our watchman questions about women living alone",low,0
+"I have an uncomfortable feeling someone is watching my routine but no proof",low,0
+"The same unknown man appears near my office every evening but does nothing",low,0
+"Someone unfamiliar was seen near our ladies hostel fence after dark",low,0
+"A man was sitting watching women and girls at a busy park for hours",low,0
+"The same unfamiliar vehicle parks outside my building every single night",low,0
+"Some unknown people were asking shop owners about a woman living nearby",low,0
+"A person was checking door locks in our building at an unusual hour",low,0
+"Unknown men were gathered near the school compound during dismissal time",low,0
+"A man was spotted taking photographs of the front gate of our building",low,0
+"Someone claiming to be maintenance staff could not show any identity proof",low,0
+"I spotted a man photographing women from a parked car near the park",low,0
+"A suspicious person was found near our building's water supply at night",low,0
+"Groups of unknown men were consuming alcohol near the park causing nuisance",low,0
+"A stranger approached girls near our school asking them to take a lift",low,0
+"Some unknown boys have been gathering at the college gate every single day",low,0
+"A person was seen looking into windows of ground floor flats in our colony",low,0
+"An unfamiliar man came to my door claiming to offer unsolicited services",low,0
+"Someone has been calling then disconnecting regularly from an unknown number",low,0
+"Intoxicated persons were causing a disturbance near our residential complex",low,0
+"A man was observing women through the window of a women's gym",low,0
+"An unknown person was roaming inside our office premises without a badge",low,0
+"I was violently assaulted and robbed at gunpoint near my house",critical,3
+"A man chased me in his vehicle and tried to pull me inside by force",critical,3
+"I was drugged and assaulted at a gathering I attended with friends",critical,3
+"A person broke into my house and attempted to strangle me",critical,3
+"I was attacked with a sharp object when I tried to escape",critical,3
+"A group abducted me in a car and assaulted me before abandoning me",critical,3
+"Someone threatened me with violence and sexually assaulted me",critical,3
+"I was pushed from the stairs by someone trying to harm me seriously",critical,3
+"A man attacked me with a bottle near the cinema in the evening",critical,3
+"I was forcibly held and assaulted when I refused marriage",critical,3
+"A man continues to stalk me and has now started threatening my family",high,2
+"Someone is sending me messages with details of my daily route as a threat",high,2
+"A person molested me in the crowded market when I was shopping",high,2
+"I was groped in the bus by a man who then threatened me to stay quiet",high,2
+"Someone created fake accounts and is harassing me online with threats",high,2
+"My neighbor makes advances regularly and refuses to accept my refusal",high,2
+"A man grabbed my wrist and refused to let go until I screamed for help",high,2
+"I have been receiving messages with photos of my home as a threat",high,2
+"A person follows me from work to home and waits outside my building",high,2
+"I was molested inside a bus by two men working together to block my exit",high,2
+"I was verbally harassed with highly offensive content when I was alone",medium,1
+"A man kept trying to start a conversation after I clearly showed disinterest",medium,1
+"Someone stares at me during every office meeting in a way that disturbs me",medium,1
+"A friend touched my face without asking and it made me very uncomfortable",medium,1
+"A coworker made comments about body shape using women as examples",medium,1
+"Boys near the bus stop make remarks and sounds when girls walk past them",medium,1
+"A man leaned against me without reason in the elevator and refused to move",medium,1
+"I was made uncomfortable by a personal question from my male supervisor",medium,1
+"A stranger asked invasive questions about whether I live alone nearby",medium,1
+"Someone sent me repeated messages offering unsolicited help and advice",medium,1
+"A person in my team forwarded me an offensive joke targeting women",medium,1
+"Men outside the cinema make loud comments about women passing by",medium,1
+"A man tried to take my photo repeatedly and refused to stop when asked",medium,1
+"I was heckled by boys during my evening walk near our residential area",medium,1
+"My professor makes unnecessary gender related comments during lectures",medium,1
+"My supervisor commented on my appearance in front of other colleagues",medium,1
+"A man in the office lift stood unnecessarily close and kept glancing at me",medium,1
+"A man circled the block I was walking on slowly three or four times",medium,1
+"I was made uncomfortable by loud attention in a public event I attended",medium,1
+"A man in the library sat facing me and kept staring for a long period",medium,1
+"A distant relative made an inappropriate comment at a family gathering",medium,1
+"A man passing by made a loud remark about my jogging attire",medium,1
+"Someone shared my photo in a group chat with inappropriate comments",medium,1
+"A delivery person kept asking questions about whether I stay alone",medium,1
+"Men near the market make comments whenever women walk past them",medium,1
+"A fellow guest at a party was overly familiar with touching my shoulder",medium,1
+"Someone in a team meeting made a joke that was targeted at women",medium,1
+"Boys near the college were making comments and following girls walking by",medium,1
+"A man at the gym kept getting unnecessarily close and watching me exercise",medium,1
+"A man brushed against my hand in the crowded queue more than once",medium,1
+"A person unknown to me was asking questions about my flat from our watchman",low,0
+"I have noticed someone new watching our street from a parked vehicle",low,0
+"A car I do not recognize has been parked outside our home for several days",low,0
+"An unknown person was asking our security guard about a woman by description",low,0
+"I have a vague sense that I am being observed but nothing concrete so far",low,0
+"A man who does not belong here appears near my workplace every evening",low,0
+"Someone was seen near the women's hostel perimeter late at night",low,0
+"A man sat in the park and watched women and girls continuously for hours",low,0
+"An unfamiliar bike has been parked outside our apartment each day this week",low,0
+"Some people were asking shop owners about a young woman living in our lane",low,0
+"A person was checking the lock on the entrance gate of our building",low,0
+"Unknown adults were loitering near our school during the afternoon session",low,0
+"A person was photographing the entrance area of our residential building",low,0
+"Someone pretending to do maintenance work could not show any identification",low,0
+"I noticed a man using his phone to record women walking past at the park",low,0
+"A suspicious individual was near our building's electric meter area at night",low,0
+"People were drinking openly near our apartment compound and causing noise",low,0
+"A stranger approached schoolgirls near our gate offering them something",low,0
+"Unknown boys have been sitting outside our college entrance each morning",low,0
+"I spotted someone looking through the window of a ground floor apartment",low,0
+"An unidentified man rang my doorbell and offered services I never requested",low,0
+"Someone calls from an unknown number and disconnects when I answer it",low,0
+"Intoxicated men were making a disturbance outside our building all night",low,0
+"Someone was standing at the window of the women's fitness center outside",low,0
+"An unfamiliar person was walking through our office floor without any badge",low,0

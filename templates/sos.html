@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeVoice — Emergency SOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0d14; --crimson: #c41e3a; --gold: #d4a853;
+  --green: #3ddc84; --text: #eaeaf0; --muted: rgba(255,255,255,.45);
+  --surface: rgba(255,255,255,.04); --border: rgba(255,255,255,.1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;position:relative;overflow-x:hidden;}
+
+/* Animated background */
+body::before {
+  content:''; position:fixed; inset:0;
+  background: radial-gradient(ellipse at 50% 50%, rgba(196,30,58,.08) 0%, transparent 70%);
+  animation: breathe 4s ease-in-out infinite; pointer-events:none;
+}
+@keyframes breathe{0%,100%{opacity:.5}50%{opacity:1}}
+
+.back-link {
+  position:fixed; top:24px; left:24px;
+  color:var(--muted); text-decoration:none; font-size:14px;
+  display:flex; align-items:center; gap:6px; transition:color .2s;
+}
+.back-link:hover{color:var(--text);}
+
+.sos-container { width:100%; max-width:500px; position:relative; z-index:1; }
+
+/* IDLE STATE */
+.sos-idle { text-align:center; }
+.sos-ring-wrap {
+  position:relative; width:220px; height:220px; margin:0 auto 40px;
+  display:flex; align-items:center; justify-content:center;
+}
+.ring-pulse {
+  position:absolute; inset:0; border-radius:50%;
+  border:2px solid rgba(196,30,58,.4);
+  animation: ringOut 2s ease-out infinite;
+}
+.ring-pulse:nth-child(2){animation-delay:.6s;}
+.ring-pulse:nth-child(3){animation-delay:1.2s;}
+@keyframes ringOut{0%{transform:scale(.8);opacity:.8}100%{transform:scale(1.5);opacity:0}}
+.sos-button {
+  position:relative; z-index:2;
+  width:160px; height:160px; border-radius:50%;
+  background:radial-gradient(circle at 35% 35%, #e63950, #8b0000);
+  border:4px solid rgba(255,255,255,.15);
+  box-shadow:0 0 60px rgba(196,30,58,.5), 0 20px 60px rgba(0,0,0,.5);
+  cursor:pointer; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:6px;
+  transition:all .15s; font-family:'DM Sans',sans-serif;
+}
+.sos-button:hover { transform:scale(1.04); box-shadow:0 0 80px rgba(196,30,58,.7),0 20px 70px rgba(0,0,0,.6); }
+.sos-button:active { transform:scale(.97); }
+.sos-button .sos-text { font-size:36px; font-weight:900; color:white; letter-spacing:2px; }
+.sos-button .sos-sub { font-size:11px; color:rgba(255,255,255,.7); font-weight:500; text-transform:uppercase; letter-spacing:.12em; }
+.sos-idle h1 { font-family:'Playfair Display',serif; font-size:30px; font-weight:900; margin-bottom:12px; }
+.sos-idle p { color:var(--muted); font-size:15px; line-height:1.6; max-width:380px; margin:0 auto 36px; }
+
+/* FORM */
+.sos-form-section { margin-top: 36px; }
+.form-card { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:28px; }
+.form-card h3 { font-size:16px; font-weight:700; margin-bottom:6px; }
+.form-card p { font-size:13px; color:var(--muted); margin-bottom:20px; }
+.label { display:block; font-size:11px; font-weight:600; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; margin-bottom:6px; }
+.email-row { display:flex; gap:8px; margin-bottom:10px; }
+.finput {
+  flex:1; background:rgba(255,255,255,.06); border:1px solid var(--border);
+  border-radius:10px; padding:10px 14px; color:var(--text);
+  font-family:'DM Sans',sans-serif; font-size:14px; outline:none; transition:border-color .2s;
+}
+.finput::placeholder{color:rgba(255,255,255,.25);}
+.finput:focus{border-color:var(--crimson);}
+.btn-add-email {
+  background:rgba(255,255,255,.06); border:1px solid var(--border);
+  border-radius:10px; padding:10px 14px; color:var(--muted); cursor:pointer;
+  font-size:18px; transition:all .2s; white-space:nowrap;
+}
+.btn-add-email:hover{border-color:var(--crimson);color:white;}
+.email-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;}
+.chip {
+  background:rgba(61,220,132,.12); border:1px solid rgba(61,220,132,.25);
+  color:var(--green); padding:4px 12px; border-radius:100px; font-size:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.chip-del{cursor:pointer;opacity:.6;font-size:10px;}
+.chip-del:hover{opacity:1;}
+.ftextarea {
+  width:100%; background:rgba(255,255,255,.06); border:1px solid var(--border);
+  border-radius:10px; padding:12px 14px; color:var(--text);
+  font-family:'DM Sans',sans-serif; font-size:13px; line-height:1.5;
+  resize:none; outline:none; transition:border-color .2s;
+}
+.ftextarea::placeholder{color:rgba(255,255,255,.25);}
+.ftextarea:focus{border-color:var(--crimson);}
+.loc-status {
+  display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted);
+  background:rgba(255,255,255,.04); border:1px solid var(--border); border-radius:10px;
+  padding:10px 14px; margin-bottom:16px; cursor:pointer; transition:all .2s;
+}
+.loc-status:hover{border-color:var(--crimson);color:var(--text);}
+.loc-dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0;}
+.loc-dot.active{background:var(--green); box-shadow:0 0 6px var(--green);}
+
+/* ACTIVATED STATE */
+.sos-activated{display:none;text-align:center;}
+.sos-activated.show{display:block;animation:fadeUp .4s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.success-icon{font-size:72px;margin-bottom:20px;}
+.sos-id{font-family:monospace;font-size:22px;font-weight:700;color:var(--gold);letter-spacing:2px;margin:12px 0;}
+.contacts-sent{display:flex;flex-direction:column;gap:8px;margin-top:20px;}
+.contact-item{
+  display:flex;align-items:center;gap:10px;padding:10px 14px;
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  font-size:13px;
+}
+.contact-status{margin-left:auto;font-size:12px;font-weight:600;}
+.cs-sent{color:var(--green);}
+.cs-sim{color:var(--gold);}
+.cs-fail{color:var(--crimson);}
+.maps-link{display:inline-flex;align-items:center;gap:6px;margin-top:16px;color:var(--gold);text-decoration:none;font-size:13px;font-weight:600;}
+.maps-link:hover{text-decoration:underline;}
+.btn-reset-sos{
+  margin-top:24px;padding:12px 28px;background:transparent;border:1px solid var(--border);
+  border-radius:10px;color:var(--muted);cursor:pointer;font-size:13px;transition:all .2s;
+}
+.btn-reset-sos:hover{border-color:var(--crimson);color:white;}
+.note{margin-top:20px;font-size:12px;color:var(--muted);line-height:1.6;}
+.simulate-toggle{display:flex;align-items:center;gap:8px;margin-bottom:14px;cursor:pointer;}
+.simulate-toggle input{accent-color:var(--gold);}
+.simulate-toggle label{font-size:13px;color:var(--muted);cursor:pointer;}
+</style>
+</head>
+<body>
+
+<a href="/" class="back-link">← Back to SafeVoice</a>
+
+<div class="sos-container">
+
+  <!-- IDLE -->
+  <div class="sos-idle" id="sosIdle">
+    <div class="sos-ring-wrap">
+      <div class="ring-pulse"></div>
+      <div class="ring-pulse"></div>
+      <div class="ring-pulse"></div>
+      <button class="sos-button" onclick="activateSOS()">
+        <div class="sos-text">SOS</div>
+        <div class="sos-sub">Press to Alert</div>
+      </button>
+    </div>
+    <h1>Emergency SOS Broadcast</h1>
+    <p>Instantly send your encrypted GPS location to up to 3 trusted contacts — anonymously and securely, with no identity ever revealed.</p>
+
+    <div class="sos-form-section">
+      <div class="form-card">
+        <h3>Configure Your Alert</h3>
+        <p>Set up trusted contacts and an optional message before activating SOS.</p>
+
+        <label class="label">Trusted Contacts (up to 3)</label>
+        <div class="email-row">
+          <input type="email" class="finput" id="emailInput" placeholder="trusted@email.com" onkeydown="if(event.key==='Enter')addEmail()">
+          <button class="btn-add-email" onclick="addEmail()">+ Add</button>
+        </div>
+        <div class="email-chips" id="emailChips"></div>
+
+        <label class="label" style="margin-bottom:8px">Optional Message</label>
+        <textarea class="ftextarea" id="sosMsg" rows="2" placeholder="e.g. I'm at the metro station, I feel unsafe..."></textarea>
+
+        <div style="margin-top:14px">
+          <label class="label" style="margin-bottom:8px">Location</label>
+          <div class="loc-status" id="locStatus" onclick="getLoc()">
+            <div class="loc-dot" id="locDot"></div>
+            <span id="locText">Click to share current location</span>
+          </div>
+        </div>
+
+        <div class="simulate-toggle">
+          <input type="checkbox" id="simToggle" checked>
+          <label for="simToggle">Simulate mode (no real emails sent — for testing)</label>
+        </div>
+
+        <p style="font-size:12px;color:var(--muted)">🔒 Your identity is never included. Contacts only receive GPS coordinates and reference ID.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVATED -->
+  <div class="sos-activated" id="sosActivated">
+    <div class="success-icon">🛡️</div>
+    <div style="font-size:22px;font-weight:700;">SOS Alert Sent!</div>
+    <div style="color:var(--muted);font-size:14px;margin-top:6px;">Your anonymous SOS Reference ID</div>
+    <div class="sos-id" id="sosResId">—</div>
+    <div style="color:var(--muted);font-size:13px;">Save this ID for reference</div>
+
+    <div class="contacts-sent" id="contactsSent"></div>
+
+    <div id="mapsLinkWrap"></div>
+
+    <div class="note">
+      ⚠️ Your identity was never shared.<br>
+      Contacts received only: GPS coordinates, timestamp, and this reference ID.<br>
+      Emergency services: <strong>100</strong> (Police) · <strong>112</strong> (Emergency)
+    </div>
+
+    <button class="btn-reset-sos" onclick="resetSOS()">← Return to SOS Page</button>
+  </div>
+
+</div>
+
+<script>
+let sosEmails = [];
+let sosLat = null, sosLng = null;
+
+function addEmail() {
+  const inp = document.getElementById('emailInput');
+  const email = inp.value.trim();
+  if (!email || !email.includes('@')) { inp.style.borderColor='var(--crimson)'; return; }
+  if (sosEmails.includes(email)) { inp.value=''; return; }
+  if (sosEmails.length >= 3) { alert('Maximum 3 trusted contacts.'); return; }
+  sosEmails.push(email);
+  inp.value = '';
+  inp.style.borderColor = '';
+  renderChips();
+}
+
+function renderChips() {
+  document.getElementById('emailChips').innerHTML = sosEmails.map((e,i)=>`
+    <div class="chip">${e}<span class="chip-del" onclick="removeEmail(${i})">✕</span></div>`).join('');
+}
+
+function removeEmail(i) {
+  sosEmails.splice(i, 1);
+  renderChips();
+}
+
+function getLoc() {
+  if (!navigator.geolocation) return;
+  document.getElementById('locText').textContent = 'Getting location...';
+  navigator.geolocation.getCurrentPosition(p => {
+    sosLat = p.coords.latitude;
+    sosLng = p.coords.longitude;
+    document.getElementById('locDot').classList.add('active');
+    document.getElementById('locText').textContent = `📍 ${sosLat.toFixed(5)}, ${sosLng.toFixed(5)}`;
+  }, () => {
+    document.getElementById('locText').textContent = 'Location access denied';
+  });
+}
+
+async function activateSOS() {
+  if (!sosEmails.length) {
+    alert('Please add at least one trusted contact email before activating SOS.');
+    document.getElementById('emailInput').focus();
+    return;
+  }
+  try {
+    const payload = {
+      trusted_emails: sosEmails,
+      latitude: sosLat, longitude: sosLng,
+      message: document.getElementById('sosMsg').value.trim(),
+      simulate: document.getElementById('simToggle').checked
+    };
+    const res = await fetch('/api/sos', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    showActivated(data);
+  } catch(e) {
+    alert('SOS error: ' + e.message);
+  }
+}
+
+function showActivated(data) {
+  document.getElementById('sosIdle').style.display = 'none';
+  const panel = document.getElementById('sosActivated');
+  panel.classList.add('show');
+  document.getElementById('sosResId').textContent = data.sos_id;
+
+  const results = data.results || [];
+  document.getElementById('contactsSent').innerHTML = results.map(r=>{
+    const cls = r.status==='sent'?'cs-sent':r.status==='simulated'?'cs-sim':'cs-fail';
+    const label = r.status==='sent'?'✅ Email Sent':r.status==='simulated'?'🧪 Simulated':'❌ Failed';
+    return `<div class="contact-item"><span>📧 ${r.email}</span><span class="contact-status ${cls}">${label}</span></div>`;
+  }).join('');
+
+  if (data.maps_url) {
+    document.getElementById('mapsLinkWrap').innerHTML = `<a href="${data.maps_url}" target="_blank" class="maps-link">🗺️ View Shared Location on Google Maps</a>`;
+  }
+}
+
+function resetSOS() {
+  sosEmails = []; sosLat = null; sosLng = null;
+  document.getElementById('sosIdle').style.display = '';
+  document.getElementById('sosActivated').classList.remove('show');
+  document.getElementById('emailChips').innerHTML = '';
+  document.getElementById('emailInput').value = '';
+  document.getElementById('sosMsg').value = '';
+  document.getElementById('locDot').classList.remove('active');
+  document.getElementById('locText').textContent = 'Click to share current location';
+}
+</script>
+</body>
+</html>
